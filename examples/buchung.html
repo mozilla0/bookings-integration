@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Termin buchen</title>
+<style>
+  body { font: 1rem/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+  label { display: block; margin: 1rem 0; }
+  input, select, textarea { font: inherit; display: block; width: 100%; box-sizing: border-box; padding: .6rem; }
+  button { font: inherit; padding: .7rem 1.2rem; }
+  .falle { position: absolute; left: -9999px; }
+</style>
+</head>
+<body>
+<h1>Termin buchen</h1>
+<form id="buchung" hidden>
+  <p id="dienst"></p>
+  <label>Termin <select name="start" required></select></label>
+  <label>Name <input name="name" autocomplete="name" required minlength="2" maxlength="120"></label>
+  <label>E-Mail <input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+  <label data-feld="company" hidden>Firma (freiwillig) <input name="company" autocomplete="organization" maxlength="160"></label>
+  <label data-feld="phone" hidden>Telefon (freiwillig) <input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
+  <label data-feld="note" hidden>Bemerkung (freiwillig, bitte nichts Vertrauliches) <textarea name="note" maxlength="1000"></textarea></label>
+  <label class="falle" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+  <p>Ihre Angaben gehen an Microsoft Bookings und dienen nur diesem Termin. <a id="datenschutz">Datenschutzerklärung</a></p>
+  <button>Termin buchen</button>
+</form>
+<p id="meldung" role="status">Termine werden geladen …</p>
+<script>
+  // Adresse des Dienstes und Kurzname anpassen
+  const API = "https://DEIN-DIENST.example.com/api/booking?service=beratung";
+  const form = document.getElementById("buchung");
+  const meldung = document.getElementById("meldung");
+
+  async function laden() {
+    const r = await fetch(API);
+    const v = await r.json();
+    if (!r.ok) throw new Error(v.error);
+    const zeit = new Intl.DateTimeFormat("de-CH", { dateStyle: "full", timeStyle: "short", timeZone: v.timeZone });
+    document.getElementById("dienst").textContent = `${v.service.name}, ${v.service.minutes} Minuten`;
+    document.getElementById("datenschutz").href = v.privacyUrl;
+    form.start.replaceChildren(...v.slots.map(s => new Option(zeit.format(new Date(s.start)), s.start)));
+    for (const f of form.querySelectorAll("[data-feld]")) f.hidden = !v.optionalFields.includes(f.dataset.feld);
+    form.hidden = v.slots.length === 0;
+    meldung.textContent = v.slots.length ? "" : "Zurzeit sind keine Termine frei.";
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const knopf = form.querySelector("button");
+    knopf.disabled = true;
+    try {
+      const r = await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      });
+      const v = await r.json();
+      if (r.ok) {
+        form.hidden = true;
+        meldung.textContent = "Der Termin ist gebucht. Die Bestätigung kommt per E-Mail.";
+      } else {
+        if (r.status === 409) await laden();
+        meldung.textContent = v.error;
+      }
+    } catch {
+      meldung.textContent = "Der Dienst ist gerade nicht erreichbar.";
+    } finally {
+      knopf.disabled = false;
+    }
+  });
+
+  laden().catch(() => { meldung.textContent = "Termine können gerade nicht geladen werden."; });
+</script>
+</body>
+</html>
