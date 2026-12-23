@@ -1,0 +1,183 @@
+<!-- Terminbuchung: diesen Block an der gewünschten Stelle in die Seite einfügen.
+     Anpassen: data-api (Adresse des Dienstes), data-service (Kurzname), --tb-farbe -->
+<section id="terminbuchung" lang="de-CH"
+  data-api="https://DEIN-DIENST.switzerlandnorth.azurecontainerapps.io/api/booking"
+  data-service="beratung">
+  <p class="tb-meldung" role="status">Termine werden geladen …</p>
+
+  <form hidden novalidate>
+    <div class="tb-wahl">
+      <div>
+        <div class="tb-monat">
+          <button type="button" data-schritt="-1" aria-label="Vorheriger Monat">‹</button>
+          <strong aria-live="polite"></strong>
+          <button type="button" data-schritt="1" aria-label="Nächster Monat">›</button>
+        </div>
+        <div class="tb-tage"></div>
+      </div>
+      <div>
+        <p class="tb-tag"></p>
+        <div class="tb-zeiten"></div>
+      </div>
+    </div>
+
+    <div class="tb-angaben" hidden>
+      <p class="tb-gewaehlt"></p>
+      <label>Name <input name="name" autocomplete="name" maxlength="120"></label>
+      <label>E-Mail <input name="email" type="email" autocomplete="email" maxlength="254"></label>
+      <label data-feld="company" hidden>Firma (freiwillig) <input name="company" autocomplete="organization" maxlength="160"></label>
+      <label data-feld="phone" hidden>Telefon (freiwillig) <input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
+      <label data-feld="note" hidden>Bemerkung (freiwillig) <textarea name="note" maxlength="1000"></textarea></label>
+      <!-- Falle für Bots: muss leer bleiben -->
+      <label class="tb-falle" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+      <p class="tb-breit">Wir verwenden Ihre Angaben nur für diesen Termin. Bitte nichts Vertrauliches angeben.
+        <a class="tb-datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a></p>
+      <p class="tb-fehler tb-breit" role="alert"></p>
+      <button type="submit">Termin buchen</button>
+    </div>
+  </form>
+</section>
+
+<style>
+  #terminbuchung { --tb-farbe: #0f6b63; --tb-hell: #d3e9e6; font: inherit; color: #1c2b2a; max-width: 46rem; padding: 1.75rem; border: 1px solid #cbdad8; border-radius: 1rem; background: #fff; box-sizing: border-box; }
+  #terminbuchung * { box-sizing: border-box; }
+  #terminbuchung [hidden] { display: none !important; }
+  #terminbuchung button, #terminbuchung input, #terminbuchung textarea { font: inherit; color: inherit; }
+  #terminbuchung button { cursor: pointer; }
+  #terminbuchung :focus-visible { outline: 3px solid #1c2b2a; outline-offset: 2px; }
+  #terminbuchung p { margin: 0 0 .75rem; }
+  #terminbuchung .tb-meldung:empty, #terminbuchung .tb-fehler:empty { display: none; }
+  #terminbuchung .tb-wahl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.75rem; }
+  #terminbuchung .tb-monat { display: flex; justify-content: space-between; align-items: center; }
+  #terminbuchung .tb-monat button { width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: none; font-size: 1.5rem; }
+  #terminbuchung .tb-monat button:disabled { opacity: .3; cursor: default; }
+  #terminbuchung .tb-tage { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: .9rem; }
+  #terminbuchung .tb-tage button { aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: var(--tb-hell); font-weight: 600; }
+  #terminbuchung .tb-tage button:disabled { background: none; font-weight: 400; color: #5d6c77; cursor: default; }
+  #terminbuchung .tb-zeiten { display: grid; grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); gap: .5rem; }
+  #terminbuchung .tb-zeiten button { min-height: 2.75rem; border: 1.5px solid #7d92a3; border-radius: .6rem; background: #fff; font-weight: 600; }
+  #terminbuchung button[aria-pressed="true"], #terminbuchung button[type="submit"] { background: var(--tb-farbe); border-color: var(--tb-farbe); color: #fff; }
+  #terminbuchung button[type="submit"] { justify-self: start; border: 0; border-radius: 2rem; padding: .85rem 1.75rem; font-weight: 600; }
+  #terminbuchung button[type="submit"]:disabled { opacity: .6; }
+  #terminbuchung a { color: var(--tb-farbe); }
+  #terminbuchung .tb-tag, #terminbuchung .tb-gewaehlt { font-weight: 600; }
+  #terminbuchung .tb-gewaehlt { color: var(--tb-farbe); }
+  #terminbuchung .tb-angaben { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #cbdad8; }
+  #terminbuchung .tb-angaben > p { margin: 0; }
+  #terminbuchung .tb-gewaehlt, #terminbuchung .tb-breit { grid-column: 1 / -1; }
+  #terminbuchung label { display: grid; gap: .35rem; font-weight: 600; }
+  #terminbuchung input, #terminbuchung textarea { width: 100%; padding: .7rem .85rem; border: 1px solid #6b7f90; border-radius: .6rem; font-weight: 400; }
+  #terminbuchung .tb-fehler { color: #a3260f; font-weight: 600; }
+  #terminbuchung .tb-falle { position: absolute; left: -9999px; }
+</style>
+
+<script>
+(() => {
+  const box = document.getElementById("terminbuchung");
+  const $ = (s) => box.querySelector(s);
+  const url = `${box.dataset.api}?service=${encodeURIComponent(box.dataset.service)}`;
+  const form = $("form"), meldung = $(".tb-meldung"), fehler = $(".tb-fehler");
+  let daten, tage, monat, tag, start;
+
+  const knopf = (text, gedrueckt, klick) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = text;
+    b.setAttribute("aria-pressed", gedrueckt);
+    b.addEventListener("click", klick);
+    return b;
+  };
+  // Zeiten immer in der Zeitzone der Buchungsseite zeigen, nicht in der des Geräts
+  const zeigen = (iso, optionen) =>
+    new Intl.DateTimeFormat("de-CH", { timeZone: daten.timeZone, ...optionen }).format(new Date(iso));
+  const uhr = (iso) => zeigen(iso, { hour: "2-digit", minute: "2-digit" });
+  const lang = (iso) => zeigen(iso, { weekday: "long", day: "numeric", month: "long" });
+  const schluessel = (iso) =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: daten.timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
+
+  async function laden() {
+    const r = await fetch(url);
+    daten = await r.json();
+    if (!r.ok) throw new Error(daten.error);
+    tage = new Map();
+    for (const s of daten.slots) {
+      const k = schluessel(s.start);
+      tage.set(k, [...(tage.get(k) ?? []), s.start]);
+    }
+    start = null;
+    if (!tage.has(tag)) tag = tage.keys().next().value;
+    monat = tag?.slice(0, 7);
+    $(".tb-datenschutz").href = daten.privacyUrl;
+    for (const f of box.querySelectorAll("[data-feld]")) f.hidden = !daten.optionalFields.includes(f.dataset.feld);
+    form.hidden = !tage.size;
+    meldung.textContent = tage.size ? "" : "Zurzeit sind keine Termine frei.";
+    if (tage.size) zeichnen();
+  }
+
+  function zeichnen() {
+    const monate = [...new Set([...tage.keys()].map((k) => k.slice(0, 7)))];
+    const stelle = monate.indexOf(monat);
+    const [j, m] = monat.split("-").map(Number);
+    $(".tb-monat strong").textContent = new Intl.DateTimeFormat("de-CH", { month: "long", year: "numeric" }).format(new Date(j, m - 1, 1));
+    for (const b of box.querySelectorAll("[data-schritt]")) {
+      const ziel = monate[stelle + Number(b.dataset.schritt)];
+      b.disabled = !ziel;
+      b.onclick = () => { monat = ziel; zeichnen(); };
+    }
+    const zellen = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((t) => {
+      const s = document.createElement("span");
+      s.textContent = t;
+      s.setAttribute("aria-hidden", "true");
+      return s;
+    });
+    for (let i = (new Date(j, m - 1, 1).getDay() + 6) % 7; i > 0; i--) zellen.push(document.createElement("span"));
+    for (let n = 1; n <= new Date(j, m, 0).getDate(); n++) {
+      const k = `${monat}-${String(n).padStart(2, "0")}`;
+      const b = knopf(n, k === tag, () => { tag = k; start = null; zeichnen(); });
+      b.disabled = !tage.has(k);
+      if (tage.has(k)) b.setAttribute("aria-label", lang(tage.get(k)[0]));
+      zellen.push(b);
+    }
+    $(".tb-tage").replaceChildren(...zellen);
+    $(".tb-tag").textContent = `Uhrzeit am ${lang(tage.get(tag)[0])}`;
+    $(".tb-zeiten").replaceChildren(...tage.get(tag).map((s) => knopf(uhr(s), s === start, () => { start = s; zeichnen(); })));
+    $(".tb-angaben").hidden = !start;
+    if (start) $(".tb-gewaehlt").textContent = `${lang(start)}, ${uhr(start)} Uhr, ${daten.service.minutes} Minuten`;
+    fehler.textContent = "";
+  }
+
+  form.addEventListener("input", () => { fehler.textContent = ""; });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const senden = $("button[type=submit]");
+    senden.disabled = true;
+    fehler.textContent = "";
+    try {
+      const r = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ start, ...Object.fromEntries(new FormData(form)) }),
+      });
+      const v = await r.json();
+      if (r.ok) {
+        const text = `Ihr Termin ist gebucht: ${lang(start)}, ${uhr(start)} Uhr. Sie erhalten die Bestätigung per E-Mail.`;
+        form.hidden = true;
+        meldung.textContent = text;
+      } else if (r.status === 409) {
+        await laden();
+        meldung.textContent = v.error;
+      } else {
+        fehler.textContent = v.error;
+        if (v.field && form.elements[v.field]) form.elements[v.field].focus();
+      }
+    } catch {
+      fehler.textContent = "Der Dienst ist gerade nicht erreichbar. Bitte prüfen Sie vor einem neuen Versuch, ob eine Bestätigung eingetroffen ist.";
+    } finally {
+      senden.disabled = false;
+    }
+  });
+
+  laden().catch(() => { meldung.textContent = "Termine können gerade nicht geladen werden."; });
+})();
+</script>

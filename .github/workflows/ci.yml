@@ -1,0 +1,27 @@
+name: Prüfen
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 1" # wöchentlich wegen neuer Sicherheitsmeldungen
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo install cargo-audit --locked && cargo audit
+      - run: |
+          az bicep install
+          az bicep build --file infra/base.bicep --stdout > /dev/null
+          az bicep build --file infra/app.bicep --stdout > /dev/null
+      - run: docker build .
