@@ -26,8 +26,7 @@ Name, E-Mail- und IP-Adresse schreibt der Dienst nicht ins Protokoll. Er setzt k
 - [ ] Datenstandort des Microsoft-365-Tenants prüfen: Admin Center → Einstellungen → Organisationseinstellungen → Organisationsprofil. Die Azure-Region des Dienstes sagt darüber nichts aus.
 - [ ] Mögliche Zugriffe aus dem Ausland beurteilen (Art. 16 und 17 DSG)
 - [ ] Bearbeitung ins Verzeichnis aufnehmen, sofern Pflicht (Art. 12 DSG)
-- [ ] Bei hohem Risiko eine Datenschutz-Folgenabschätzung machen (Art. 22 DSG). Das kann schon der Name eines Dienstes auslösen, wenn er auf Gesundheitsdaten schliessen lässt.
-- [ ] Neutrale Dienstnamen wählen, denn sie stehen in E-Mails und Kalendern
+- [ ] Bei hohem Risiko eine Datenschutz-Folgenabschätzung machen (Art. 22 DSG).
 - [ ] Löschfrist festlegen und umsetzen: `scripts/Remove-OldAppointment.ps1`, zuerst mit `-WhatIf`
 - [ ] Kundenliste in Bookings regelmässig bereinigen; das Script löscht nur Termine
 - [ ] Ablauf für Auskunft (Art. 25 DSG), Löschung und Meldung von Verletzungen (Art. 24 DSG) festlegen
